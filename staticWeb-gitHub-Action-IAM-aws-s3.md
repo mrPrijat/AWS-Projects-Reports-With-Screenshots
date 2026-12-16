@@ -119,26 +119,31 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 File: `.github/workflows/deploy-to-s3.yml`
 
 ```yaml
+
 name: Deploy to AWS S3
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:   # lets you also run it manually from the Actions tab
+  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
+
+  # Job 1: Deploy website to AWS S3
   deploy:
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Check out the code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -157,6 +162,92 @@ jobs:
             --exclude "*.pyc" \
             --exclude "*.txt" \
             --exclude "RadhaVallava.pdf"
+
+  # Job 2: Download actual deployment logs and send email
+  notify:
+    needs: deploy
+    if: failure()
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # 1. Find the completed deployment job ID
+      - name: Get deployment job ID
+        id: job
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          JOB_ID=$(gh api \
+            "repos/$REPOSITORY/actions/runs/$RUN_ID/jobs" \
+            --jq '.jobs[] | select(.name == "deploy") | .id' \
+            | head -n 1)
+
+          if [ -z "$JOB_ID" ]; then
+            echo "Deployment job ID not found."
+            exit 1
+          fi
+
+          echo "Deployment Job ID: $JOB_ID"
+          echo "job_id=$JOB_ID" >> "$GITHUB_OUTPUT"
+
+      # 2. Download actual GitHub deployment job logs
+
+      - name: Download actual deployment logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          JOB_ID: ${{ steps.job.outputs.job_id }}
+        run: |
+          echo "Downloading actual GitHub Actions job logs..."
+
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$REPOSITORY/actions/jobs/$JOB_ID/logs" \
+            --output github-actions.log
+
+          if [ ! -s github-actions.log ]; then
+            echo "Error: Log file is empty."
+            exit 1
+          fi
+
+          echo "Actual deployment logs downloaded successfully."
+
+
+      # 3. Email actual execution logs
+      - name: Email deployment failure notification
+        uses: dawidd6/action-send-mail@v5
+        with:
+          server_address: smtp.gmail.com
+          server_port: 465
+          secure: true
+
+          username: ${{ secrets.MAIL_USERNAME }}
+          password: ${{ secrets.MAIL_PASSWORD }}
+
+          to: ${{ secrets.MAIL_TO }}
+          from: Shri Hit Website Deploy
+
+          subject: "Deploy FAILED: ${{ github.repository }} (${{ github.ref_name }})"
+
+          body: |
+            AWS S3 website deployment has FAILED.
+
+            Repository: ${{ github.repository }}
+            Branch: ${{ github.ref_name }}
+            Commit: ${{ github.sha }}
+            Started by: ${{ github.actor }}
+
+            The actual GitHub Actions deployment job log
+            is attached to this email.
+
+            View complete workflow:
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          attachments: github-actions.log
+
 ```
 
 | Setting | Effect |
