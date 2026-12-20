@@ -55,7 +55,7 @@ flowchart LR
 
 ## Phase 1: CI/CD pipeline to S3
 
-![Five steps to deploy to AWS S3 with GitHub Actions](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/1.png)
+![Five steps to deploy to AWS S3 with GitHub Actions](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/1.png)
 
 *Figure 1: Pipeline overview (reference diagram)*
 
@@ -87,7 +87,7 @@ The policy allows the pipeline to list one bucket and to read, write and delete 
 }
 ```
 
-![IAM policy editor showing the JSON policy](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/2.png)
+![IAM policy editor showing the JSON policy](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/2.png)
 
 *Figure 2: Policy defined in the IAM JSON editor*
 
@@ -95,7 +95,7 @@ The policy allows the pipeline to list one bucket and to read, write and delete 
 
 For the IAM user `s3-gitHub-Action-ShreeHit`, create an access key with the **Command Line Interface (CLI)** use case.
 
-![IAM access key use case selection](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/3.png)
+![IAM access key use case selection](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/3.png)
 
 *Figure 3: Access key creation*
 
@@ -110,7 +110,7 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | `AWS_REGION` | Region of the bucket |
 | `S3_BUCKET_NAME` | Target bucket name |
 
-![Four repository secrets configured in GitHub](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/4.png)
+![Four repository secrets configured in GitHub](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/4.png)
 
 *Figure 4: Repository secrets (values stay hidden)*
 
@@ -258,7 +258,7 @@ jobs:
 | `--delete` | Removes bucket files that no longer exist in the repository |
 | `--exclude` | Keeps repository metadata, scripts, text files and the source PDF out of the upload |
 
-![Workflow file for a successful run](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/5.png)
+![Workflow file for a successful run](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/5.png)
 
 *Figure 5: Workflow file as executed*
 
@@ -266,7 +266,7 @@ jobs:
 
 Run #3 was triggered manually on `main` (commit `930276a`) and succeeded. The total duration was 18 seconds.
 
-![Successful GitHub Actions run](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/6.png)
+![Successful GitHub Actions run](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/6.png)
 
 *Figure 6: Successful deployment*
 
@@ -280,7 +280,7 @@ In the bucket, open **Properties → Static website hosting** and enable it.
 
 **Website endpoint:** `http://shri-hit-radha-prem-kunj-website.s3-website.ap-south-2.amazonaws.com`
 
-![Static website hosting enabled on the bucket](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/7.png)
+![Static website hosting enabled on the bucket](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/7.png)
 
 *Figure 7: Static website hosting enabled*
 
@@ -292,7 +292,7 @@ In the bucket, open **Properties → Static website hosting** and enable it.
 
 Result: 81 objects (15.4 MB) updated, with 0 failures.
 
-![Public access applied to 81 objects](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/8.png)
+![Public access applied to 81 objects](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/8.png)
 
 *Figure 8: Public access applied*
 
@@ -300,7 +300,7 @@ This was a temporary approach for testing. See [Lessons learned](#lessons-learne
 
 ### Step 8: Test the live site
 
-![Trust website loaded from the S3 website endpoint](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/9.png)
+![Trust website loaded from the S3 website endpoint](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/9.png)
 
 *Figure 9: Website served from S3 over HTTP*
 
@@ -314,7 +314,7 @@ The browser shows **Not secure** because S3 website endpoints do not support HTT
 
 CloudFront serves the site over HTTPS and reads from a private S3 bucket.
 
-![CloudFront with a private S3 bucket and Route 53](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/10.png)
+![CloudFront with a private S3 bucket and Route 53](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/10.png)
 
 *Figure 10: Target architecture (reference diagram with an example domain)*
 
@@ -322,13 +322,13 @@ CloudFront serves the site over HTTPS and reads from a private S3 bucket.
 
 Disable ACLs (**Bucket owner enforced**):
 
-![Object Ownership set to ACLs disabled](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/11.png)
+![Object Ownership set to ACLs disabled](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/11.png)
 
 *Figure 11: ACLs disabled*
 
 Turn on **Block all public access**:
 
-![Block all public access selected](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/12.png)
+![Block all public access selected](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/12.png)
 
 *Figure 12: Public access blocked*
 
@@ -342,7 +342,7 @@ Once these settings are saved, the S3 website endpoint no longer serves the site
 
 The console reported that the domain must be added later, because CloudFront could not configure it automatically.
 
-![CloudFront distribution options](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/13.png)
+![CloudFront distribution options](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/13.png)
 
 *Figure 13: Distribution options*
 
@@ -350,7 +350,7 @@ The console reported that the domain must be added later, because CloudFront cou
 
 AWS WAF protections and Layer 7 DDoS protection were selected. The console estimate for this configuration is **$35.5 for 10 million requests per month**. Review this cost before creating the distribution.
 
-![AWS WAF security protections](screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/14.png)
+![AWS WAF security protections](https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshoots-staticWeb-gitHub-Action-IAM-aws-s3/14.png)
 
 *Figure 14: WAF configuration*
 
