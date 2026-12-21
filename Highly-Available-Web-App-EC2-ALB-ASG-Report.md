@@ -49,45 +49,29 @@ A hands-on project report: a web application that stays available when a server 
 
 ## 2. Architecture
 
-```mermaid
-flowchart TB
-    users(["Internet users"])
-    subgraph VPC["VPC ha-vpc - 10.0.0.0/16 - ap-south-2 (Hyderabad)"]
-        igw["Internet gateway<br/>ha-igw"]
-        alb["Application Load Balancer<br/>ha-alb - HTTP 80"]
-        asg["Auto Scaling Group ha-asg<br/>max 4 - target tracking CPU 50%"]
-        subgraph AZA["Availability Zone ap-south-2a"]
-            subgraph PUBA["ha-public-a - 10.0.1.0/24"]
-                nata["NAT gateway<br/>ha-nat-a"]
-            end
-            subgraph PRVA["ha-private-a - 10.0.3.0/24"]
-                ec2a["EC2 web server<br/>Apache on port 80"]
-            end
-        end
-        subgraph AZB["Availability Zone ap-south-2b"]
-            subgraph PUBB["ha-public-b - 10.0.2.0/24"]
-                natb["NAT gateway<br/>ha-nat-b"]
-            end
-            subgraph PRVB["ha-private-b - 10.0.4.0/24"]
-                ec2b["EC2 web server<br/>Apache on port 80"]
-            end
-        end
-    end
-    users -->|"HTTP 80"| igw
-    igw --> alb
-    alb -->|"HTTP 80"| ec2a
-    alb -->|"HTTP 80"| ec2b
-    ec2a -.->|"HTTPS 443 outbound"| nata
-    ec2b -.->|"HTTPS 443 outbound"| natb
-    nata --> igw
-    natb --> igw
-    asg -.->|"launches and replaces"| ec2a
-    asg -.->|"launches and replaces"| ec2b
-```
+The diagrams below show the intended design. The note after them explains where the deployment documented in this report differs.
+
+
+<p align="center">
+  <img src="https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshot-HighlyAvailableWebApp(EC2%2BALB%2BASG)/85.png?raw=true" alt="Diagram 1: High-level architecture: users reach the Application Load Balancer, which sends traffic to web servers in private subnets in two Availability Zones; each AZ has its own NAT gateway for outbound traffic." width="727">
+  <br>
+  <sub><b>Diagram 1.</b> High-level architecture: users reach the Application Load Balancer, which sends traffic to web servers in private subnets in two Availability Zones; each AZ has its own NAT gateway for outbound traffic.</sub>
+</p>
+
 
 **Request path.** Users reach the ALB on HTTP port 80 through the internet gateway. The ALB forwards each request to a healthy target in the target group `ha-tg`. The servers accept port 80 only from the ALB's security group.
 
 **Outbound path.** The servers have no public IP address. Package installs and Session Manager traffic leave over HTTPS 443 through the NAT gateway in the server's own AZ.
+
+
+<p align="center">
+  <img src="https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshot-HighlyAvailableWebApp(EC2%2BALB%2BASG)/86.png?raw=true" alt="Diagram 2: Detailed architecture with ports, protocols, route tables, security group rules, health check and Auto Scaling settings." width="823">
+  <br>
+  <sub><b>Diagram 2.</b> Detailed architecture with ports, protocols, route tables, security group rules, health check and Auto Scaling settings.</sub>
+</p>
+
+
+> **Note on the diagrams.** They show the intended design, with the Availability Zone labels `ap-south-1a` and `ap-south-1b` and an Auto Scaling minimum of 2. The deployment documented in this report ran in `ap-south-2a` and `ap-south-2b` (Hyderabad), and the group was created with a minimum of 0 (see [Findings](#6-findings-and-observations), item 3).
 
 **Key design decisions**
 
@@ -266,7 +250,17 @@ The resource map confirms the finished network: four subnets across two AZs, fou
 
 ### 4.6 Security groups
 
-`ha-alb-sg` accepts HTTP 80 from the internet. `ha-ec2-sg` accepts HTTP 80 only from `ha-alb-sg`, which is a reference to the group, not an IP range.
+`ha-alb-sg` accepts HTTP 80 from the internet. `ha-ec2-sg` accepts HTTP 80 only from `ha-alb-sg`, which is a reference to the group, not an IP range. Diagram 3 shows the rules and the traffic they allow.
+
+
+<p align="center">
+  <img src="https://github.com/mrPrijat/AWS-Projects-Reports-With-Screenshots/blob/main/ASSISTS/screenshot-HighlyAvailableWebApp(EC2%2BALB%2BASG)/87.png?raw=true" alt="Diagram 3: Security group rules: HTTP on TCP 80 is allowed from the internet to the load balancer and from the load balancer to the servers; direct access to the servers is blocked." width="749">
+  <br>
+  <sub><b>Diagram 3.</b> Security group rules: HTTP on TCP 80 is allowed from the internet to the load balancer and from the load balancer to the servers; direct access to the servers is blocked.</sub>
+</p>
+
+
+The console screenshots below show the rules as configured.
 
 
 <p align="center">
@@ -791,7 +785,7 @@ To simulate the loss of an AZ, `ha-private-a` was removed from the ASG's subnets
 ## 7. Security design
 
 - **No public servers.** Instances live in private subnets with no public IPv4 address.
-- **Chained security groups.** The server group allows port 80 only from the load balancer's group, and the load balancer's outbound rule allows only port 80 to the server group.
+- **Chained security groups.** The server group allows port 80 only from the load balancer's group, and the load balancer's outbound rule allows only port 80 to the server group (Diagram 3).
 - **No SSH.** No inbound port 22 and no key pair; administration uses Session Manager.
 - **IMDSv2 only** on every instance.
 - **Least-privilege role.** The instance role carries only `AmazonSSMManagedInstanceCore`.
